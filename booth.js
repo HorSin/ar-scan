@@ -141,13 +141,24 @@
     const w = video.videoWidth, h = video.videoHeight;
     if (!w || !h) return fail(m.unavailable);
     const scale = Math.max(1302 / w, 1200 / h);
-    const ctx = canvas.getContext('2d');
+    // Flatten the camera first. Some mobile video paths ignore destination-over
+    // when drawing a video, which can paint over the logo and characters.
+    const output = document.createElement('canvas');
+    output.width = canvas.width;
+    output.height = canvas.height;
+    const ctx = output.getContext('2d');
     ctx.save();
-    ctx.globalCompositeOperation = 'destination-over';
+    ctx.beginPath();
+    ctx.rect(69, 342, 1302, 1200);
+    ctx.clip();
     ctx.translate(720, 942);
     if (mirrored) ctx.scale(-1, 1);
     ctx.drawImage(video, -w * scale / 2, -h * scale / 2, w * scale, h * scale);
     ctx.restore();
+    // Use the exact live preview overlay as the top layer, never mirrored.
+    ctx.drawImage(canvas, 0, 0);
+    canvas.getContext('2d').drawImage(output, 0, 0);
+    output.width = output.height = 0;
     stop();
     live.hidden = true;
     status.textContent = '';
