@@ -341,8 +341,8 @@ button:focus-visible, select:focus-visible { outline: 3px solid white; outline-o
   opacity: 0;
 }
 #carousel video[data-slot="0"] { opacity: 1; z-index: 2; pointer-events: auto; }
-#carousel video[data-slot="-1"] { transform: translateX(-130px) rotateY(35deg) scale(.7); opacity: .65; }
-#carousel video[data-slot="1"] { transform: translateX(130px) rotateY(-35deg) scale(.7); opacity: .65; }
+#carousel video[data-slot="-1"] { transform: translateX(calc(-1 * var(--spread, 151px))) rotateY(20deg) scale(.6); opacity: .65; }
+#carousel video[data-slot="1"] { transform: translateX(var(--spread, 151px)) rotateY(-20deg) scale(.6); opacity: .65; }
 #carousel video[data-slot="-2"] { transform: translateX(-196px) rotateY(50deg) scale(.5); }
 #carousel video[data-slot="2"] { transform: translateX(196px) rotateY(-50deg) scale(.5); }
 /* Scanner and playback controls */

@@ -554,8 +554,7 @@ AFRAME.registerComponent('video-carousel', {
     this.stage = document.getElementById('carousel');
     this.videos = [...this.stage.querySelectorAll('video')];
     this.frame = this.el.sceneEl.parentElement;
-    this.point = new THREE.Vector3();
-    this.axis = new THREE.Vector3();
+    this.tracker = this.el.sceneEl.systems['mindar-image-system'];
     this.active = 0;
     this.bar = document.getElementById('playbar');
     const sound = document.getElementById('sound');
@@ -661,26 +660,44 @@ AFRAME.registerComponent('video-carousel', {
 
   tick(time, delta) {
     if (!this.found) return;
-    const camera = this.el.sceneEl.camera;
-    const pose = this.el.object3D.matrix;
-    const point = this.point.setFromMatrixPosition(pose).applyMatrix4(camera.matrixWorldInverse);
-    if (point.z >= 0) return;
+    const { controller, video } = this.tracker;
+    const m = this.el.object3D.matrix.elements;
+    const depth = -m[14];
+    if (!controller || depth <= Math.abs(m[2]) / 2) return;
     const width = this.frame.clientWidth;
     const height = this.frame.clientHeight;
-    const scale = this.axis.setFromMatrixColumn(pose, 0).length();
-    const projected = scale * height * camera.projectionMatrix.elements[5] / (-2 * point.z);
-    point.applyMatrix4(camera.projectionMatrix);
-    const limit = Math.min(width * 0.58, height * 0.46);
-    const size = Math.min(limit, Math.max(limit * 0.62, projected * 1.15));
-    const half = size * 8 / 9;
-    const x = THREE.MathUtils.clamp((1 + point.x) * width / 2, size * 0.55, width - size * 0.55);
-    const y = THREE.MathUtils.clamp((1 - point.y) * height / 2 - projected * 0.7 - half,
-      half + height * 0.04, height - half - height * 0.06);
-    const k = this.x === null ? 1 : 1 - Math.exp(-(delta || 16) / 85);
+
+    // MindAR rotates the pose for a quarter-turned feed, but keeps the
+    // original projection. Map each focal length to its displayed axis.
+    const p = controller.getProjectionMatrix();
+    const rotated = video.width === controller.inputHeight && video.height === controller.inputWidth;
+    const fx = width * (rotated ? p[5] : p[0]) / 2;
+    const fy = height * (rotated ? p[0] : p[5]) / 2;
+    const x = width / 2 + fx * m[12] / depth;
+    const y = height / 2 - fy * m[13] / depth;
+
+    // The marker is one local unit wide. Project both ends of its centerline
+    // so tilting the print changes the measured width without tilting playback.
+    const leftDepth = depth + m[2] / 2;
+    const rightDepth = depth - m[2] / 2;
+    const dx = (m[12] + m[0] / 2) / rightDepth - (m[12] - m[0] / 2) / leftDepth;
+    const dy = (m[13] + m[1] / 2) / rightDepth - (m[13] - m[1] / 2) / leftDepth;
+    const size = Math.hypot(fx * dx, fy * dy);
+    if (!size || !Number.isFinite(size)) return;
+    const k = this.x === null ? 1 : 1 - Math.exp(-(delta || 16) / 55);
     this.x = THREE.MathUtils.lerp(this.x || 0, x, k);
     this.y = THREE.MathUtils.lerp(this.y || 0, y, k);
     this.size = THREE.MathUtils.lerp(this.size || 0, size, k);
-    this.stage.style.transform = 'translate3d(' + this.x + 'px,' + this.y + 'px,0) scale(' + this.size / 180 + ')';
+
+    // Pull both previews behind the main clip equally near either screen edge.
+    const scale = this.size / 180;
+    const room = (Math.min(this.x, width - this.x) - 8) / scale;
+    const spread = THREE.MathUtils.clamp(Math.floor(room * 0.96 - 52), 24, 151);
+    if (spread !== this.spread) {
+      this.stage.style.setProperty('--spread', spread + 'px');
+      this.spread = spread;
+    }
+    this.stage.style.transform = 'translate3d(' + this.x + 'px,' + this.y + 'px,0) scale(' + scale + ')';
     this.stage.hidden = false;
   },
 });
