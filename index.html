@@ -7,24 +7,48 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AR Experience</title>
-  <link rel="stylesheet" href="./style.css?v=7" />
+  <meta name="theme-color" content="#03081b" />
+  <title>Mayday · Midnight Concert</title>
+  <link rel="stylesheet" href="./style.css?v=8" />
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  <script src="./app.js?v=14"></script>
+  <script src="./app.js?v=15"></script>
 </head>
 <body>
 
-  <!-- Onboarding splash overlay -->
-  <div id="onboarding" role="dialog" aria-live="polite">
-    <div class="onboarding-card">
-      <h1 data-i18n="title">Welcome</h1>
-      <p id="onboarding-message" data-i18n="instructions">
-        Grant camera permissions and point your camera at the image to see the magic!
-      </p>
-      <button id="start-btn" disabled data-i18n="start" type="button">Start Camera</button>
-      <p id="onboarding-status" class="status" hidden></p>
+  <div id="onboarding" role="dialog" aria-live="polite" aria-labelledby="band">
+    <div class="poster">
+      <div class="stage-photo"></div>
+      <div class="pass-id"><svg width="32" height="24" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-13v16m5-11v6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> AR LIVE</div>
+      <header>
+        <h1 id="band">MAYDAY</h1>
+        <div class="subtitle">MIDNIGHT CONCERT</div>
+      </header>
+      <div class="ticket">
+        <div class="stub">
+          <span>CONCERT PASS</span><i aria-hidden="true"></i><span>№ 01</span>
+        </div>
+        <div class="admit">
+          <p id="onboarding-message" data-i18n="instructions">Allow camera access, then scan your Mayday photo to play five concert clips.</p>
+          <button id="start-btn" disabled data-i18n="start" type="button">Start AR Experience</button>
+          <p id="onboarding-status" class="status" hidden></p>
+        </div>
+      </div>
     </div>
+  </div>
+
+  <div id="playbar" hidden>
+    <button id="sound" type="button" aria-label="Mute">
+      <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg>
+    </button>
+    <div class="track-info">
+      <div id="clip-number" aria-live="polite"></div>
+      <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <span data-i18n="swipe">Swipe to browse</span>
+    </div>
+    <button id="expand" type="button" aria-label="Expand video">
+      <svg viewBox="0 0 24 24"><path class="open" d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/><path class="shrink" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg>
+    </button>
   </div>
 
   <div id="lenses" hidden>

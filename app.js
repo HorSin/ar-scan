@@ -10,6 +10,11 @@ window.addEventListener('pageshow', (e) => {
 // ---------------------------------------------------------------------------
 const translations = {
   en: {
+    swipe: 'Swipe to browse',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    expand: 'Expand video',
+    collapse: 'Return to AR',
     wide: 'Wide',
     standard: 'Standard',
     lens: 'Rear camera',
@@ -17,16 +22,21 @@ const translations = {
     noWide: 'This browser offers no 0.6× setting or separate wide lens.',
     failed: 'Could not switch cameras.',
     restart: 'Camera stopped. Reload to restart.',
-    title: 'Welcome',
-    instructions: 'Grant camera permissions and point your camera at the image to see the magic!',
-    start: 'Start Camera',
+    title: 'MAYDAY',
+    instructions: 'Allow camera access, then scan your Mayday photo to play five concert clips.',
+    start: 'Start AR Experience',
     scanning: 'Looking for the image…',
-    scanInstruction: 'Point your camera at this image',
+    scanInstruction: 'Line up your Mayday photo',
     lost: 'Point your camera at the image',
     permissionDenied: 'Camera access was denied. Please enable camera permissions in your browser settings and try again.',
     retry: 'Try Again',
   },
   zh: {
+    swipe: '左右滑动切换',
+    mute: '静音',
+    unmute: '开启声音',
+    expand: '放大视频',
+    collapse: '返回 AR',
     wide: '广角',
     standard: '标准',
     lens: '后置摄像头',
@@ -34,16 +44,21 @@ const translations = {
     noWide: '浏览器未提供 0.6× 或独立广角镜头。',
     failed: '无法切换摄像头。',
     restart: '摄像头已停止，请刷新页面。',
-    title: '欢迎',
-    instructions: '请允许使用摄像头，并将摄像头对准图片，见证奇迹的发生！',
-    start: '启动摄像头',
+    title: 'MAYDAY',
+    instructions: '允许使用摄像头后，扫描五月天照片，观看五段演唱会视频。',
+    start: '开启 AR 体验',
     scanning: '正在寻找图片…',
-    scanInstruction: '请将摄像头对准此图片',
+    scanInstruction: '请对准五月天照片',
     lost: '请将摄像头对准图片',
     permissionDenied: '摄像头访问被拒绝。请在浏览器设置中启用摄像头权限后重试。',
     retry: '重试',
   },
   es: {
+    swipe: 'Desliza para ver',
+    mute: 'Silenciar',
+    unmute: 'Activar sonido',
+    expand: 'Ampliar video',
+    collapse: 'Volver a AR',
     wide: 'Gran angular',
     standard: 'Normal',
     lens: 'Cámara trasera',
@@ -51,11 +66,11 @@ const translations = {
     noWide: 'El navegador no ofrece 0.6× ni otro gran angular.',
     failed: 'No se pudo cambiar de cámara.',
     restart: 'Cámara detenida. Recarga la página.',
-    title: 'Bienvenido',
-    instructions: '¡Concede permiso para usar la cámara y apúntala a la imagen para ver la magia!',
-    start: 'Iniciar cámara',
+    title: 'MAYDAY',
+    instructions: 'Permite el acceso a la cámara y escanea tu foto de Mayday para ver cinco videos del concierto.',
+    start: 'Iniciar experiencia AR',
     scanning: 'Buscando la imagen…',
-    scanInstruction: 'Apunta la cámara hacia esta imagen',
+    scanInstruction: 'Encuadra tu foto de Mayday',
     lost: 'Apunta la cámara hacia la imagen',
     permissionDenied: 'Se denegó el acceso a la cámara. Habilita los permisos de la cámara en la configuración de tu navegador e inténtalo de nuevo.',
     retry: 'Reintentar',
@@ -542,6 +557,29 @@ AFRAME.registerComponent('video-carousel', {
     this.point = new THREE.Vector3();
     this.axis = new THREE.Vector3();
     this.active = 0;
+    this.bar = document.getElementById('playbar');
+    const sound = document.getElementById('sound');
+    const expand = document.getElementById('expand');
+    this.refreshSound = () => {
+      const muted = this.videos[this.active].muted;
+      sound.classList.toggle('muted', muted);
+      sound.setAttribute('aria-label', muted ? t.unmute : t.mute);
+    };
+    this.videos.forEach(v => v.addEventListener('volumechange', this.refreshSound));
+    sound.onclick = () => {
+      const video = this.videos[this.active];
+      this.quiet = !video.muted;
+      video.muted = this.quiet;
+      video.play().catch(() => {});
+      this.refreshSound();
+    };
+    this.setExpanded = value => {
+      document.body.classList.toggle('expanded', value);
+      expand.setAttribute('aria-label', value ? t.collapse : t.expand);
+    };
+    expand.onclick = () => this.setExpanded(!document.body.classList.contains('expanded'));
+    this.setExpanded(false);
+
     this.found = false;
     this.el.addEventListener('targetFound', () => {
       this.found = true;
@@ -552,6 +590,8 @@ AFRAME.registerComponent('video-carousel', {
     this.el.addEventListener('targetLost', () => {
       this.found = false;
       this.stage.hidden = true;
+      this.bar.hidden = true;
+      this.setExpanded(false);
       this.videos.forEach(v => v.pause());
       document.dispatchEvent(new CustomEvent('ar-target-lost'));
     });
@@ -574,6 +614,7 @@ AFRAME.registerComponent('video-carousel', {
     this.frame.addEventListener('touchend', this.endSwipe);
     this.stage.onclick = () => {
       const video = this.videos[this.active];
+      this.quiet = false;
       video.muted = false;
       video.play().catch(() => {});
     };
@@ -583,6 +624,7 @@ AFRAME.registerComponent('video-carousel', {
     this.frame.removeEventListener('touchstart', this.startSwipe);
     this.frame.removeEventListener('touchend', this.endSwipe);
     this.stage.onclick = null;
+    this.videos.forEach(v => v.removeEventListener('volumechange', this.refreshSound));
   },
 
   showVideo() {
@@ -596,7 +638,11 @@ AFRAME.registerComponent('video-carousel', {
       }
     });
     if (!active.src) active.src = active.dataset.src;
-    active.muted = false;
+    active.muted = Boolean(this.quiet);
+    this.refreshSound();
+    this.bar.hidden = false;
+    document.getElementById('clip-number').textContent = '0' + (this.active + 1) + ' / 05';
+    this.bar.querySelectorAll('.progress i').forEach((dot, i) => dot.classList.toggle('current', i === this.active));
     active.play().catch(error => {
       if (error.name !== 'NotAllowedError' || !this.found || active !== this.videos[this.active]) return;
       active.muted = true;

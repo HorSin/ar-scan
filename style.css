@@ -44,86 +44,108 @@ a-scene {
   height: 100%;
 }
 
-/* Onboarding overlay */
+/* Midnight Concert — the opening poster uses the existing stage photograph. */
+:root { --ice: #83f5ff; --ink: #03081b; }
+button { cursor: pointer; touch-action: manipulation; }
+button:focus-visible, select:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 #onboarding {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  background: linear-gradient(160deg, rgba(10, 14, 30, 0.92), rgba(40, 20, 70, 0.92));
-  text-align: center;
-  color: #fff;
-  transition: opacity 0.6s ease, visibility 0.6s ease;
+  position: fixed; inset: 0; z-index: 50; overflow: auto;
+  color: white; background: radial-gradient(ellipse at 50% 50%, #0d275b, #020616 80%);
+  transition: opacity .3s ease, visibility .3s;
 }
-
-#onboarding.hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+#onboarding.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.poster {
+  width: min(100%, 600px); min-height: 100%; margin: auto;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--ink);
+  padding: calc(env(safe-area-inset-top) + 24px) 0 calc(env(safe-area-inset-bottom) + 24px);
 }
-
-.onboarding-card {
-  max-width: 28rem;
-  width: 100%;
-  padding: 2rem 1.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
+.stage-photo {
+  position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, #03081b 0%, #040c25b0 16%, transparent 39%, transparent 51%, #03081b 76%),
+    radial-gradient(ellipse at 68% 25%, #194ecc54, transparent 55%),
+    url('./mayday.jpg') center 42% / 100% auto no-repeat;
 }
-
-.onboarding-card h1 {
-  font-size: clamp(1.6rem, 6vw, 2.4rem);
-  font-weight: 700;
+.stage-photo::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 15% 24%, #075cff69, transparent 30%),
+    radial-gradient(ellipse at 97% 65%, #1652cb61, transparent 35%);
+  animation: glow 4s ease-in-out infinite alternate;
 }
-
-.onboarding-card p {
-  font-size: clamp(1rem, 4vw, 1.15rem);
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.85);
+@keyframes glow { to { opacity: .5; } }
+.pass-id, .stub, .subtitle, #clip-number {
+  display: flex; align-items: center; font-weight: 700; letter-spacing: .17em;
 }
-
+.pass-id { align-self: flex-start; margin-left: 6%; gap: 8px; font-size: 12px; }
+.pass-id svg { color: var(--ice); }
+.poster header { margin-top: clamp(22px, 5vh, 66px); text-align: center; }
+#band {
+  font: 1000 min(19vw, 112px, 11vh)/.98 Arial, sans-serif;
+  letter-spacing: -.064em; padding: 0 .13em .05em .07em;
+  transform: skew(-8deg) scaleX(1.06);
+  color: white;
+  background: linear-gradient(175deg, white 34%, #c7f5ff 70%, #71a6fc);
+  background-clip: text; -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; -webkit-text-stroke: .025em #e0f7ff;
+  filter: drop-shadow(0 0 20px #447dff85);
+}
+.subtitle {
+  justify-content: center; gap: 12px; color: #c2faff;
+  font-size: clamp(10px, 3vw, 15px); letter-spacing: .32em;
+  margin: 6px 0 0 .32em; text-shadow: 0 1px 6px #000;
+}
+.subtitle::before, .subtitle::after { content:'✦'; font-size: 1.3em; color: var(--ice); }
+.ticket {
+  position: relative; width: min(89%, 424px); margin-top: auto;
+  background: linear-gradient(120deg, #142e5af5, #0b1734fa 63%, #101a40);
+  border: 1px solid #9acaff66; border-radius: 23px;
+  box-shadow: inset 0 1px #ffffff1c, 0 16px 48px #0005;
+}
+.stub {
+  justify-content: space-between; padding: 0 7%; height: 50px;
+  font: 700 11px ui-monospace, monospace; color: #b6faff;
+  border-bottom: 1px dashed #98caff5e;
+}
+.stub i {
+  width: 23%; height: 18px; opacity: .8;
+  background: repeating-linear-gradient(90deg,#beeaff 0 2px,transparent 2px 4px,#beeaff 4px 5px,transparent 5px 7px,#beeaff 7px 11px,transparent 11px 13px,#beeaff 13px 14px,transparent 14px 17px);
+}
+.ticket::before, .ticket::after {
+  content: ''; position: absolute; top: 41px; width: 16px; height: 16px;
+  background: var(--ink); border-radius: 50%;
+}
+.ticket::before { left: -9px; }
+.ticket::after { right: -9px; }
+.admit { padding: 18px 6% 21px; text-align: center; }
+#onboarding-message { font-size: clamp(14px, 3.8vw, 17px); line-height: 1.45; color: #e4efff; text-wrap: balance; }
 #start-btn {
-  margin-top: 0.5rem;
-  min-height: 48px;
-  min-width: 200px;
-  padding: 0.85rem 2rem;
-  font-size: clamp(1rem, 4vw, 1.1rem);
-  font-weight: 600;
-  color: #1a1530;
-  background: #ffffff;
-  border: none;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  margin-top: 17px; width: 100%; min-height: 55px; padding: 11px;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  font-size: 17px; font-weight: 750; border: 0; border-radius: 15px;
+  color: #001830; background: linear-gradient(110deg,#a0fffa,#55dcff);
+  box-shadow: 0 4px 22px #00d9ff29;
 }
-
-#start-btn:hover {
-  transform: translateY(-2px);
+#start-btn::before {
+  content: ''; width: 23px; height: 23px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23001830' stroke-width='2' fill='none' stroke-linecap='round'%3E%3Cpath d='M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5M3 12h18'/%3E%3C/svg%3E");
 }
-
-#start-btn:active {
-  transform: translateY(0);
+#start-btn:active { transform: scale(.98); }
+#start-btn:disabled { opacity: .6; }
+.status { margin-top: 12px; font-size: 14px; color: var(--ice); }
+@media (max-height: 680px) {
+  .poster { padding-block: 15px; }
+  .poster header { margin-top: 23px; }
+  .admit { padding-block: 12px; }
+  #start-btn { margin-top: 10px; min-height: 48px; }
 }
-
-#start-btn:focus-visible {
-  outline: 3px solid #8a7dff;
-  outline-offset: 3px;
-}
-
-#start-btn:disabled {
-  opacity: 0.6;
-  cursor: default;
-  transform: none;
-}
-
-.status {
-  font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.75);
+@media (orientation: landscape) and (max-height: 560px) {
+  .poster { width: 100%; align-items: flex-start; justify-content: center; padding-left: 3%; }
+  .poster header { width: 43%; }
+  .pass-id { position: absolute; top: 18px; left: 0; }
+  .stage-photo { background-position: 0 0, 0 0, left 20%; background-size: cover, cover, 50% auto; }
+  .ticket { position: absolute; right: 6%; width: 43%; }
+  .subtitle { font-size: 9px; }
 }
 
 /* Exit button */
@@ -256,11 +278,7 @@ a-scene {
   -webkit-backdrop-filter: blur(6px);
 }
 
-@media (orientation: landscape) {
-  .onboarding-card {
-    max-width: 34rem;
-  }
-}
+
 
 #lenses {
   position: fixed;
@@ -327,3 +345,59 @@ a-scene {
 #carousel video[data-slot="1"] { transform: translateX(130px) rotateY(-35deg) scale(.7); opacity: .65; }
 #carousel video[data-slot="-2"] { transform: translateX(-196px) rotateY(50deg) scale(.5); }
 #carousel video[data-slot="2"] { transform: translateX(196px) rotateY(-50deg) scale(.5); }
+/* Scanner and playback controls */
+#scan-frame { width: min(46vw, 33vh, 228px); border-radius: 17px; padding: 9px; background: #07163352; }
+#scan-target-img { opacity: .76; border-radius: 10px; }
+.scan-corner { border-color: var(--ice); width: 32px; height: 32px; }
+.scan-corner.tl { border-top-left-radius: 17px; }
+.scan-corner.tr { border-top-right-radius: 17px; }
+.scan-corner.bl { border-bottom-left-radius: 17px; }
+.scan-corner.br { border-bottom-right-radius: 17px; }
+.scan-line { background: linear-gradient(90deg,transparent,#87ffff 20%,white 50%,#87ffff 80%,transparent); box-shadow: 0 0 12px #3decff; }
+#hint, #scanning-label, #exit-btn, #lenses > div, #lenses output:not(:empty), #lenses select:not([hidden]), #playbar {
+  background: #061333e6; color: #f5fcff; border: 1px solid #92ceff69;
+}
+#hint { top: calc(env(safe-area-inset-top) + 68px); white-space: nowrap; max-width: 94%; }
+#scanning-label { max-width: 88%; font-size: 15px; padding: 12px 17px; }
+#lenses button[aria-pressed=true] { background: var(--ice); color: #08152d; }
+#carousel video { border-radius: 10px; }
+#carousel video[data-slot="0"] { box-shadow: 0 0 0 1px #a7fcff98, 0 4px 20px #07356ea8; }
+#playbar:not([hidden]) {
+  display: flex; position: fixed; top: calc(env(safe-area-inset-top) + 12px);
+  left: 50%; transform: translateX(-50%); z-index: 56; border-radius: 30px;
+  height: 56px; align-items: center; padding: 0 4px;
+}
+#playbar button {
+  background: none; color: white; width: 44px; height: 44px; border: none;
+  display: grid; place-items: center;
+}
+#playbar svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#sound:not(.muted) .silent, #sound.muted .waves, body:not(.expanded) .shrink, .expanded .open { display: none; }
+.track-info { width: clamp(96px, 31vw, 138px); text-align: center; }
+.track-info span { color: #ddecff; font-size: 11px; display: block; }
+#clip-number { justify-content: center; color: var(--ice); font-size: 11px; }
+.progress { display: flex; gap: 4px; margin: 4px 0; }
+.progress i { flex: 1; border-radius: 3px; height: 3px; background: #ffffff55; }
+.progress i.current { background: var(--ice); }
+.expanded #camera-frame { overflow: visible; }
+.expanded #carousel {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  transform: none !important; background: #020617; perspective: none;
+}
+.expanded #carousel video:not([data-slot="0"]), .expanded #lenses { display: none; }
+.expanded #carousel video[data-slot="0"] {
+  inset: 0; width: 100%; height: 100%; transform: none; border-radius: 0;
+}
+@media (max-width: 380px) { #playbar:not([hidden]) { left: 10px; transform: none; } }
+@media (max-height: 480px) {
+  #scan-frame { width: 29vh; }
+  #scanning-overlay { gap: 12px; }
+  #lenses { bottom: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #onboarding .stage-photo::before, .scan-line { animation: none; }
+  #onboarding, #carousel video { transition: none; }
+}
+
+#onboarding.hidden .stage-photo::before { animation: none; }
+a-scene .a-enter-vr, a-scene .a-enter-ar { display: none; }
