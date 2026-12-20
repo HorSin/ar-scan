@@ -138,7 +138,22 @@ button:focus-visible, select:focus-visible { outline: 3px solid white; outline-o
   background: #07163880; color: var(--ice); border: 1px solid #83f5ff77;
   border-radius: 15px; font-size: 15px; font-weight: 650;
 }
-#connect-stick:disabled { opacity: .65; }
+#connect-stick[data-state="busy"] { background: #174366; color: white; }
+#connect-stick[data-state="error"] { color: #ffe1ae; border-color: #ffbf69; }
+#connect-stick[data-state="error"] + #stick-result { color: #ffe1ae; }
+#connect-stick[data-state="success"] {
+  color: #8affce; background: #043e39; border-color: #8affce;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #connect-stick[data-state="success"] { animation: stick-confirm .75s ease-in-out 2; }
+  @keyframes stick-confirm {
+    50% { background: #8affce; color: #032821; box-shadow: 0 0 20px #65ffbb66; }
+  }
+}
+#stick-result button {
+  min-height: 44px; color: var(--ice); background: transparent;
+  border: none; font: inherit; font-weight: 700; text-decoration: underline;
+}
 #stick-result:not(:empty) {
   margin-top: 7px; color: #c6dbfa; font-size: 13px; line-height: 1.35;
   overflow-wrap: anywhere; text-wrap: balance;
