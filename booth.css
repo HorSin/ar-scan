@@ -24,11 +24,11 @@
 }
 #booth #booth-close { font: 28px system-ui; border: 0; background: transparent; }
 .booth-frame {
-  position: relative; width: min(100%, max(170px, calc((94dvh - 205px) * .6997)));
+  position: relative; width: min(100%, max(170px, calc((94dvh - 250px) * .6997)));
   margin: auto; aspect-ratio: 1440/2058; overflow: hidden; border-radius: 12px; background: #102648;
 }
 .booth-frame video {
-  position: absolute; top: 16.6181%; left: 4.79167%; width: 90.41667%; height: 58.30904%;
+  position: absolute;
   object-fit: cover;
 }
 .booth-frame canvas, .booth-frame img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -49,10 +49,26 @@
 #booth [hidden] { display: none; }
 @media (orientation: landscape) and (max-height: 550px) {
   #booth[open] { display: grid; width: min(96vw, 710px); grid-template-columns: 40% 1fr; column-gap: 14px; align-items: center; }
-  .booth-frame { grid-row: 1/4; width: min(100%, 59vh); }
+  .booth-frame { grid-row: 1/5; width: min(100%, 59vh); }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
   .extras #get-ticket, #open-booth { font-size: 13px; gap: 4px; }
   .extras svg { width: 17px; }
 }
+
+.moon-pass .extras #get-ticket, .moon-pass #open-booth {
+  min-width: 0; border-radius: 26px; border-color: #d297638c; color: #ffd6a0; background: #251610;
+}
+#booth-frames { display: flex; justify-content: center; margin: 6px auto 0; width: min(100%, 320px); }
+#booth-frames button {
+  border: 0; min-width: 0; flex: 1; background: transparent; color: #061633;
+  position: relative; isolation: isolate; font: 800 14px system-ui;
+}
+#booth-frames button::before {
+  content: ""; width: 30px; height: 30px; border-radius: 50%; background: var(--swatch);
+  position: absolute; z-index: -1;
+}
+#booth-frames button[aria-pressed=true]::before { box-shadow: 0 0 0 3px #071735, 0 0 0 5px white; }
+#booth-frames button:disabled { opacity: .65; }
+#booth-frames:not([hidden]) + p { margin-top: 4px; }
