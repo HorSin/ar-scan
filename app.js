@@ -701,3 +701,115 @@ AFRAME.registerComponent('video-carousel', {
     this.stage.hidden = false;
   },
 });
+
+// Mayday 1 concert effects. Playback and marker geometry remain independent.
+document.addEventListener('DOMContentLoaded', () => {
+  // Offline samples of these five clips every 1.5 s. Tens encode 20-degree
+  // hue steps, units encode relative brightness. No frame reads on the phone.
+  const cues = {
+    "video1": [93, 93, 93, 3, 114, 115, 104, 106, 108, 7, 114, 113, 115, 105, 103, 6, 6, 104, 104, 103, 2, 2, 5, 5, 104, 105, 105, 104, 103, 91, 91, 91],
+    "video2": [123, 124, 123, 123, 122, 123, 114, 114, 116, 116, 106, 106, 113, 113, 114, 104, 105, 105, 106, 104, 105, 105, 105, 106, 105, 4, 4, 107, 107, 104, 103, 141, 143, 143, 143, 2, 0, 0],
+    "video3": [3, 4, 6, 4, 4, 6, 5, 4, 4, 6, 6, 5, 4, 3, 2, 2, 3, 5, 6, 3, 0, 0],
+    "video4": [2, 2, 4, 5, 4, 4, 4, 3, 2, 4, 4, 3, 3, 4, 4, 3, 3, 4, 5, 5, 4, 4, 5, 5, 4, 3, 2, 1, 2, 4, 5, 5, 6, 5, 5, 6, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 0, 0],
+    "video5": [112, 114, 115, 115, 115, 115, 114, 114, 115, 115, 114, 114, 114, 114, 114, 114, 115, 114, 115, 116, 132, 120, 120]
+  };
+  const stage = document.getElementById('carousel');
+  const lights = document.getElementById('concert-lights');
+  const button = document.getElementById('sticks-toggle');
+  const crowd = document.getElementById('crowd');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const label = { en: 'Light sticks', zh: '荧光棒', es: 'Barras de luz' }[getLang()];
+  // Two small rows sway as units. Individual sticks have no animation loops.
+  [...crowd.children].forEach((row, layer) => {
+    const count = layer ? 15 : 22;
+    for (let i = 0; i < count; i++) {
+      const stick = document.createElement('i');
+      stick.style.left = ((i + .5) * 100 / count) + '%';
+      stick.style.height = (24 + layer * 24 + (i * 31 + layer * 11) % 44) + '%';
+      stick.style.transform = 'rotate(' + ((i * 13 + layer * 5) % 29 - 14) + 'deg)';
+      row.appendChild(stick);
+    }
+  });
+  button.title = label;
+  button.setAttribute('aria-label', label);
+
+  let found = false, opened = false, sticks = false, limited = false;
+  let lastCue, lastFrame, samples, slow, frameId;
+  const halos = lights.querySelectorAll('.halo');
+  let front = 0;
+
+  function syncLight() {
+    if (!found || document.hidden || document.body.classList.contains('expanded')) return;
+    const video = stage.querySelector('video[data-slot="0"]');
+    if (!video || !cues[video.id]) return;
+    const timeline = cues[video.id];
+    const index = limited || motion.matches ? 0 : Math.floor(video.currentTime / 1.5);
+    const cue = timeline[Math.min(index, timeline.length - 1)];
+    if (cue === lastCue) return;
+    lastCue = cue;
+    const hue = Math.floor(cue / 10) * 20;
+    const level = cue % 10;
+    const color = 'hsl(' + (hue || 348) + ',100%,' + (58 + level * 2) + '%)';
+    front = 1 - front;
+    halos[front].style.color = color;
+    halos[front].style.opacity = String(.42 + level * .06);
+    halos[1 - front].style.opacity = '0';
+    button.style.setProperty('--accent', color);
+  }
+
+  // Use the browser's video clock, including after swipes and looping.
+  for (const video of stage.querySelectorAll('video')) {
+    video.addEventListener('playing', syncLight);
+    video.addEventListener('timeupdate', syncLight);
+  }
+  function monitor(now) {
+    if (lastFrame) {
+      samples++;
+      if (now - lastFrame > 45) slow++;
+      if (samples >= 24) {
+        if (slow >= 10) {
+          limited = true;
+          update();
+          return;
+        }
+        samples = slow = 0;
+      }
+    }
+    lastFrame = now;
+    frameId = requestAnimationFrame(monitor);
+  }
+  function update() {
+    cancelAnimationFrame(frameId);
+    const visible = found && !document.hidden && !document.body.classList.contains('expanded');
+    const still = limited || motion.matches;
+    button.hidden = !visible;
+    crowd.hidden = !visible || !sticks;
+    button.setAttribute('aria-pressed', String(sticks));
+    crowd.classList.toggle('still', still);
+    lights.classList.toggle('still', still);
+    if (!visible || still) lights.classList.remove('opening');
+    if (!visible) return;
+    syncLight();
+    if (!opened) {
+      opened = true;
+      if (!still) lights.classList.add('opening');
+    }
+    if (!still) {
+      lastFrame = samples = slow = 0;
+      frameId = requestAnimationFrame(monitor);
+    }
+  }
+  button.addEventListener('click', () => { sticks = !sticks; update(); });
+  lights.addEventListener('animationend', event => {
+    if (event.animationName === 'concert-intro') lights.classList.remove('opening');
+  });
+  document.addEventListener('ar-target-found', () => {
+    found = true;
+    // The carousel sets its active clip synchronously after this event.
+    queueMicrotask(update);
+  });
+  document.addEventListener('ar-target-lost', () => { found = false; update(); });
+  document.addEventListener('visibilitychange', update);
+  motion.addEventListener?.('change', update);
+  new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+});
