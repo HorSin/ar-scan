@@ -23,7 +23,7 @@ const translations = {
     failed: 'Could not switch cameras.',
     restart: 'Camera stopped. Reload to restart.',
     title: 'MAYDAY',
-    instructions: 'Allow camera access, then scan your Mayday photo to play five concert clips.',
+    instructions: 'Allow camera access, then scan your Mayday photo to play eight concert clips.',
     start: 'Start AR Experience',
     scanning: 'Looking for the image…',
     scanInstruction: 'Line up your Mayday photo',
@@ -45,7 +45,7 @@ const translations = {
     failed: '无法切换摄像头。',
     restart: '摄像头已停止，请刷新页面。',
     title: 'MAYDAY',
-    instructions: '允许使用摄像头后，扫描五月天照片，观看五段演唱会视频。',
+    instructions: '允许使用摄像头后，扫描五月天照片，观看八段演唱会视频。',
     start: '开启 AR 体验',
     scanning: '正在寻找图片…',
     scanInstruction: '请对准五月天照片',
@@ -67,7 +67,7 @@ const translations = {
     failed: 'No se pudo cambiar de cámara.',
     restart: 'Cámara detenida. Recarga la página.',
     title: 'MAYDAY',
-    instructions: 'Permite el acceso a la cámara y escanea tu foto de Mayday para ver cinco videos del concierto.',
+    instructions: 'Permite el acceso a la cámara y escanea tu foto de Mayday para ver ocho videos del concierto.',
     start: 'Iniciar experiencia AR',
     scanning: 'Buscando la imagen…',
     scanInstruction: 'Encuadra tu foto de Mayday',
@@ -557,6 +557,7 @@ AFRAME.registerComponent('video-carousel', {
     this.tracker = this.el.sceneEl.systems['mindar-image-system'];
     this.active = 0;
     this.bar = document.getElementById('playbar');
+    this.bar.querySelector('.progress').replaceChildren(...this.videos.map(() => document.createElement('i')));
     const sound = document.getElementById('sound');
     const expand = document.getElementById('expand');
     this.refreshSound = () => {
@@ -629,7 +630,9 @@ AFRAME.registerComponent('video-carousel', {
   showVideo() {
     const active = this.videos[this.active];
     this.videos.forEach((video, i) => {
-      const offset = (i - this.active + 7) % 5 - 2;
+      const count = this.videos.length;
+      const distance = (i - this.active + count) % count;
+      const offset = distance > count / 2 ? distance - count : distance;
       video.dataset.slot = offset;
       if (video !== active) {
         video.pause();
@@ -640,7 +643,7 @@ AFRAME.registerComponent('video-carousel', {
     active.muted = Boolean(this.quiet);
     this.refreshSound();
     this.bar.hidden = false;
-    document.getElementById('clip-number').textContent = '0' + (this.active + 1) + ' / 05';
+    document.getElementById('clip-number').textContent = [this.active + 1, this.videos.length].map(n => String(n).padStart(2, '0')).join(' / ');
     this.bar.querySelectorAll('.progress i').forEach((dot, i) => dot.classList.toggle('current', i === this.active));
     active.play().catch(error => {
       if (error.name !== 'NotAllowedError' || !this.found || active !== this.videos[this.active]) return;
@@ -704,14 +707,17 @@ AFRAME.registerComponent('video-carousel', {
 
 // Mayday 1 concert effects. Playback and marker geometry remain independent.
 document.addEventListener('DOMContentLoaded', () => {
-  // Offline samples of these five clips every 1.5 s. Tens encode 20-degree
+  // Offline samples of the clips every 1.5 s. Tens encode 20-degree
   // hue steps, units encode relative brightness. No frame reads on the phone.
   const cues = {
     "video1": [93, 93, 93, 3, 114, 115, 104, 106, 108, 7, 114, 113, 115, 105, 103, 6, 6, 104, 104, 103, 2, 2, 5, 5, 104, 105, 105, 104, 103, 91, 91, 91],
     "video2": [123, 124, 123, 123, 122, 123, 114, 114, 116, 116, 106, 106, 113, 113, 114, 104, 105, 105, 106, 104, 105, 105, 105, 106, 105, 4, 4, 107, 107, 104, 103, 141, 143, 143, 143, 2, 0, 0],
     "video3": [3, 4, 6, 4, 4, 6, 5, 4, 4, 6, 6, 5, 4, 3, 2, 2, 3, 5, 6, 3, 0, 0],
     "video4": [2, 2, 4, 5, 4, 4, 4, 3, 2, 4, 4, 3, 3, 4, 4, 3, 3, 4, 5, 5, 4, 4, 5, 5, 4, 3, 2, 1, 2, 4, 5, 5, 6, 5, 5, 6, 5, 5, 5, 5, 5, 6, 6, 5, 5, 5, 5, 5, 5, 0, 0],
-    "video5": [112, 114, 115, 115, 115, 115, 114, 114, 115, 115, 114, 114, 114, 114, 114, 114, 115, 114, 115, 116, 132, 120, 120]
+    "video5": [112, 114, 115, 115, 115, 115, 114, 114, 115, 115, 114, 114, 114, 114, 114, 114, 115, 114, 115, 116, 132, 120, 120],
+    "video6": [105, 114, 116, 116, 116, 115, 118, 116, 117, 118, 117, 117, 116, 117, 117, 116, 117, 118, 118, 117, 118, 117, 117, 116, 116, 117, 117, 118, 117, 118, 116, 117, 117, 116, 116, 118, 118, 118, 117, 117, 117, 116, 116, 116, 117, 117, 117, 117, 118, 118, 118, 118, 115, 115, 118, 117, 117, 108, 108, 116, 0, 113],
+    "video7": [5, 5, 5, 7, 15, 5, 117, 4, 4, 2, 116, 4, 8, 6, 5, 6, 4, 2, 19, 16, 18, 8, 6, 7, 1, 2, 176, 6, 3, 6, 6, 3, 3, 3, 3, 4, 3, 5, 2, 9, 19, 9, 1, 9, 3, 3, 2, 3, 5, 2, 9, 122, 111, 16, 7, 6, 3, 3],
+    "video8": [105, 106, 105, 105, 104, 104, 106, 108, 109, 106, 106, 105, 116, 107, 117, 107, 107, 116, 115, 106, 107, 107, 107, 106, 107, 107, 111, 17, 18, 17, 18, 6, 6, 15, 17, 117, 5, 5, 6, 105, 105, 105, 117, 107, 107, 108, 107, 106, 126, 136, 176, 176, 115, 115, 117, 107, 107, 107, 107, 106, 106, 116, 106, 106, 106, 107, 101, 0, 1]
   };
   const stage = document.getElementById('carousel');
   const lights = document.getElementById('concert-lights');

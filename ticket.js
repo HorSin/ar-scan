@@ -120,7 +120,7 @@
     if (event.key === 'Enter' && !event.isComposing) name.blur();
   });
   close.onclick = () => dialog.close();
-  dialog.addEventListener('close', () => {
+  dialog.addEventListener('close', () => {    if (dialog.open) return; // A queued close event can arrive after reopening.
     resetExport();
     preview.hidden = true;
     preview.removeAttribute('src');
