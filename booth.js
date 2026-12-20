@@ -81,7 +81,7 @@
     canvas.width = 1440;
     canvas.height = 2058;
     const ctx = canvas.getContext('2d');
-    ctx.drawImage(frame, 0, 0);
+    ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fill(new Path2D('M69 342 H1371 V1540 C1331 1435 1228 1367 1117 1379 C1078 1189 823 1103 679 1264 C542 1111 279 1170 240 1386 C165 1404 101 1460 69 1540 Z'));
     ctx.globalCompositeOperation = 'source-over';
@@ -140,29 +140,45 @@
     const id = session;
     const w = video.videoWidth, h = video.videoHeight;
     if (!w || !h) return fail(m.unavailable);
-    const scale = Math.max(1302 / w, 1200 / h);
-    // Flatten the camera first. Some mobile video paths ignore destination-over
-    // when drawing a video, which can paint over the logo and characters.
+    // The camera draws only into a separate, window-sized snapshot. Keep
+    // the live overlay intact, including its transparent photo opening.
+    const x = 69, y = 342, width = 1302, height = 1200;
+    const scale = Math.max(width / w, height / h);
     const output = document.createElement('canvas');
-    output.width = canvas.width;
-    output.height = canvas.height;
-    const ctx = output.getContext('2d');
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(69, 342, 1302, 1200);
-    ctx.clip();
-    ctx.translate(720, 942);
-    if (mirrored) ctx.scale(-1, 1);
-    ctx.drawImage(video, -w * scale / 2, -h * scale / 2, w * scale, h * scale);
-    ctx.restore();
-    // Use the exact live preview overlay as the top layer, never mirrored.
-    ctx.drawImage(canvas, 0, 0);
-    canvas.getContext('2d').drawImage(output, 0, 0);
-    output.width = output.height = 0;
-    stop();
+    const ctx = output.getContext('2d', { willReadFrequently: true });
+    try {
+      output.width = width;
+      output.height = height;
+      ctx.translate(width / 2, height / 2);
+      if (mirrored) ctx.scale(-1, 1);
+      ctx.drawImage(video, -w * scale / 2, -h * scale / 2, w * scale, h * scale);
+      const camera = ctx.getImageData(0, 0, width, height).data;
+      stop();
+      const windowPixels = canvas.getContext('2d').getImageData(x, y, width, height);
+      const pixels = windowPixels.data;
+      // Only fill the clear parts of the preview. Preserve opaque artwork
+      // byte-for-byte and blend the antialiased edges once per capture.
+      for (let i = 0; i < pixels.length; i += 4) {
+        const alpha = pixels[i + 3];
+        if (alpha === 255) continue;
+        for (let c = i; c < i + 3; c++) {
+          pixels[c] = (pixels[c] * alpha + camera[c] * (255 - alpha)) / 255;
+        }
+        pixels[i + 3] = 255;
+      }
+      // Resizing resets the selfie transform. No video is drawn on the frame.
+      output.width = canvas.width;
+      output.height = canvas.height;
+      ctx.drawImage(frame, 0, 0, output.width, output.height);
+      ctx.putImageData(windowPixels, x, y);
+    } catch {
+      output.width = output.height = 0;
+      return fail(m.failed);
+    }
     live.hidden = true;
     status.textContent = '';
-    canvas.toBlob(blob => {
+    output.toBlob(blob => {
+      output.width = output.height = 0;
       if (session !== id) return;
       if (!blob) return fail(m.failed);
       url = URL.createObjectURL(blob);
