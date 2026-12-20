@@ -508,3 +508,5 @@ a-scene .a-enter-vr, a-scene .a-enter-ar { display: none; }
   .pass-id { visibility: hidden; }
   .poster header { margin-top: calc(52px + env(safe-area-inset-top)); }
 }
+
+#band:lang(zh) { letter-spacing: .06em; line-height: 1.12; }
