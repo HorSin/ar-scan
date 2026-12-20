@@ -148,11 +148,13 @@ button:focus-visible, select:focus-visible { outline: 3px solid white; outline-o
   .subtitle { font-size: 9px; }
 }
 
-/* Exit button */
-#exit-btn {
+/* Keep Close on the cover and Back in the scanner and player. */
+#onboarding:not(.hidden) ~ #back-btn, #onboarding.hidden ~ #exit-btn { display: none; }
+#back-btn { left: calc(env(safe-area-inset-left, 0px) + 14px); }
+#exit-btn { right: calc(env(safe-area-inset-right, 0px) + 14px); }
+#exit-btn, #back-btn {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 14px);
-  right: calc(env(safe-area-inset-right, 0px) + 14px);
   z-index: 9999;
   width: 44px;
   height: 44px;
@@ -354,7 +356,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid white; outline-o
 .scan-corner.bl { border-bottom-left-radius: 17px; }
 .scan-corner.br { border-bottom-right-radius: 17px; }
 .scan-line { background: linear-gradient(90deg,transparent,#87ffff 20%,white 50%,#87ffff 80%,transparent); box-shadow: 0 0 12px #3decff; }
-#hint, #scanning-label, #exit-btn, #lenses > div, #lenses output:not(:empty), #lenses select:not([hidden]), #playbar {
+#hint, #scanning-label, #exit-btn, #back-btn, #lenses > div, #lenses output:not(:empty), #lenses select:not([hidden]), #playbar {
   background: #061333e6; color: #f5fcff; border: 1px solid #92ceff69;
 }
 #hint { top: calc(env(safe-area-inset-top) + 68px); white-space: nowrap; max-width: 94%; }
@@ -402,7 +404,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid white; outline-o
 #onboarding.hidden .stage-photo::before { animation: none; }
 a-scene .a-enter-vr, a-scene .a-enter-ar { display: none; }
 
-/* Midnight Concert: only decorate the tracked card, never transform the video. */
+/* Only decorate the tracked card, never transform the video. */
 #concert-lights {
   position: absolute; inset: -160px auto auto -90px; width: 180px; height: 320px;
   pointer-events: none; z-index: 3; border-radius: 10px;
@@ -446,7 +448,7 @@ a-scene .a-enter-vr, a-scene .a-enter-ar { display: none; }
 }
 
 #sticks-toggle {
-  position: fixed; z-index: 57; left: calc(14px + env(safe-area-inset-left));
+  position: fixed; z-index: 57; right: calc(14px + env(safe-area-inset-right));
   top: calc(14px + env(safe-area-inset-top)); border-radius: 50%;
   width: 44px; height: 44px; color: var(--ice); border: 1px solid #92ceff91;
   background: #061333e6; box-shadow: 0 0 0 2px var(--accent, #83f5ff);
@@ -473,11 +475,11 @@ a-scene .a-enter-vr, a-scene .a-enter-ar { display: none; }
 @media (max-width: 387px) {
   #playbar:not([hidden]) { left: 50%; transform: translateX(-50%); }
   #playbar .track-info { width: 94px; }
-  #sticks-toggle { left: 8px; }
-  #exit-btn { right: 8px; }
+  #back-btn { left: 8px; }
+  #exit-btn, #sticks-toggle { right: 8px; }
 }
 @media (max-width: 319px) {
-  #sticks-toggle { top: calc(80px + env(safe-area-inset-top)); }
+  #playbar:not([hidden]) { top: calc(68px + env(safe-area-inset-top)); }
 }
 @media (max-height: 500px) { #crowd { height: 15vh; } }
 @media (prefers-reduced-motion: reduce) {

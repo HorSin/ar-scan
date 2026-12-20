@@ -8,83 +8,13 @@ window.addEventListener('pageshow', (e) => {
 // ---------------------------------------------------------------------------
 // i18n
 // ---------------------------------------------------------------------------
-const translations = {
-  en: {
-    swipe: 'Swipe to browse',
-    mute: 'Mute',
-    unmute: 'Unmute',
-    expand: 'Expand video',
-    collapse: 'Return to AR',
-    wide: 'Wide',
-    standard: 'Standard',
-    lens: 'Rear camera',
-    tryLens: 'Choose a rear camera to try as the wide lens.',
-    noWide: 'This browser offers no 0.6× setting or separate wide lens.',
-    failed: 'Could not switch cameras.',
-    restart: 'Camera stopped. Reload to restart.',
-    title: 'MAYDAY',
-    instructions: 'Allow camera access, then scan your Mayday photo to play eight concert clips.',
-    start: 'Start AR Experience',
-    scanning: 'Looking for the image…',
-    scanInstruction: 'Line up your Mayday photo',
-    lost: 'Point your camera at the image',
-    permissionDenied: 'Camera access was denied. Please enable camera permissions in your browser settings and try again.',
-    retry: 'Try Again',
-  },
-  zh: {
-    swipe: '左右滑动切换',
-    mute: '静音',
-    unmute: '开启声音',
-    expand: '放大视频',
-    collapse: '返回 AR',
-    wide: '广角',
-    standard: '标准',
-    lens: '后置摄像头',
-    tryLens: '请选择一个后置摄像头试用广角。',
-    noWide: '浏览器未提供 0.6× 或独立广角镜头。',
-    failed: '无法切换摄像头。',
-    restart: '摄像头已停止，请刷新页面。',
-    title: 'MAYDAY',
-    instructions: '允许使用摄像头后，扫描五月天照片，观看八段演唱会视频。',
-    start: '开启 AR 体验',
-    scanning: '正在寻找图片…',
-    scanInstruction: '请对准五月天照片',
-    lost: '请将摄像头对准图片',
-    permissionDenied: '摄像头访问被拒绝。请在浏览器设置中启用摄像头权限后重试。',
-    retry: '重试',
-  },
-  es: {
-    swipe: 'Desliza para ver',
-    mute: 'Silenciar',
-    unmute: 'Activar sonido',
-    expand: 'Ampliar video',
-    collapse: 'Volver a AR',
-    wide: 'Gran angular',
-    standard: 'Normal',
-    lens: 'Cámara trasera',
-    tryLens: 'Elige una cámara trasera para probar el gran angular.',
-    noWide: 'El navegador no ofrece 0.6× ni otro gran angular.',
-    failed: 'No se pudo cambiar de cámara.',
-    restart: 'Cámara detenida. Recarga la página.',
-    title: 'MAYDAY',
-    instructions: 'Permite el acceso a la cámara y escanea tu foto de Mayday para ver ocho videos del concierto.',
-    start: 'Iniciar experiencia AR',
-    scanning: 'Buscando la imagen…',
-    scanInstruction: 'Encuadra tu foto de Mayday',
-    lost: 'Apunta la cámara hacia la imagen',
-    permissionDenied: 'Se denegó el acceso a la cámara. Habilita los permisos de la cámara en la configuración de tu navegador e inténtalo de nuevo.',
-    retry: 'Reintentar',
-  },
-};
-
-function getLang() {
-  const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
-  return translations[lang] ? lang : 'en';
-}
-
-const t = translations[getLang()];
-
 function applyTranslations() {
+  const exit = document.getElementById('exit-btn');
+  exit.title = t.ticket.exit;
+  exit.setAttribute('aria-label', t.ticket.exit);
+  document.querySelector('#lenses select').setAttribute('aria-label', t.lens);
+  document.querySelector('#lenses [role="group"]').setAttribute('aria-label', t.zoom);
+  document.getElementById('scan-target-img').alt = t.scanInstruction;
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.dataset.i18n;
     if (t[key]) el.textContent = t[key];
@@ -406,6 +336,26 @@ document.addEventListener('DOMContentLoaded', () => {
   let started = false;
   let foundOnce = false;
 
+  const back = document.getElementById('back-btn');
+  back.setAttribute('aria-label', t.back);
+  back.title = t.back;
+  back.addEventListener('click', () => {
+    back.disabled = true;
+    document.querySelectorAll('#carousel video').forEach(clip => {
+      clip.muted = true;
+      clip.pause();
+    });
+    const system = sceneEl.systems['mindar-image-system'];
+    try {
+      system.stop();
+    } finally {
+      // Also release a stream if tracking stopped mid lens switch.
+      system.video?.srcObject?.getTracks().forEach(track => track.stop());
+      // A new document clears MindAR's per-start window listeners and workers.
+      window.location.reload();
+    }
+  });
+
   document.getElementById('exit-btn').addEventListener('click', () => {
     // window.close() only works if the tab was opened by script (e.g. QR scan
     // on iOS opens a new tab), so try it first and fall back to a blank page.
@@ -434,9 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Guard: getUserMedia unavailable in WKWebView, non-HTTPS, or old browsers.
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    messageEl.innerHTML =
-      'Camera not supported in this browser.<br>' +
-      'Please open this link in <strong>Safari</strong>.';
+    messageEl.textContent = t.unsupported;
     startBtn.style.display = 'none';
     return;
   }
@@ -485,7 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
       mindSystem.start();
     } catch (error) {
       console.error('AR startup failed', error);
-      setStatus('AR could not start. Reload this page.');
+      setStatus(t.arError);
       startBtn.textContent = t.retry;
       startBtn.disabled = false;
       startBtn.onclick = () => window.location.reload();
@@ -519,9 +467,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Time only scanner initialization, never the user's permission decision.
     camera.addEventListener('loadedmetadata', () => {
-      setStatus('⏳ Loading AR engine…');
+      setStatus('⏳ ' + t.loading);
       loadTimeout = setTimeout(() => {
-        setStatus('AR is taking longer than expected. Reload if scanning does not start.');
+        setStatus(t.slow);
       }, 25000);
     }, { once: true });
 
@@ -705,7 +653,7 @@ AFRAME.registerComponent('video-carousel', {
   },
 });
 
-// Mayday 1 concert effects. Playback and marker geometry remain independent.
+// Concert effects. Playback and marker geometry remain independent.
 document.addEventListener('DOMContentLoaded', () => {
   // Offline samples of the clips every 1.5 s. Tens encode 20-degree
   // hue steps, units encode relative brightness. No frame reads on the phone.
@@ -724,7 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const button = document.getElementById('sticks-toggle');
   const crowd = document.getElementById('crowd');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const label = { en: 'Light sticks', zh: '荧光棒', es: 'Barras de luz' }[getLang()];
+  const label = t.sticks;
   // Two small rows sway as units. Individual sticks have no animation loops.
   [...crowd.children].forEach((row, layer) => {
     const count = layer ? 15 : 22;

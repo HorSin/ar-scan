@@ -9,12 +9,13 @@
   <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#03081b" />
   <title>Mayday Concert</title>
-  <link rel="stylesheet" href="./style.css?v=13" />
+  <link rel="stylesheet" href="./style.css?v=14" />
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  <script src="./app.js?v=18"></script>
+  <script src="./languages.js?v=1"></script>
+  <script src="./app.js?v=19"></script>
   <link rel="stylesheet" href="./ticket.css?v=1" />
-  <script defer src="./ticket.js?v=2"></script>
+  <script defer src="./ticket.js?v=3"></script>
 </head>
 <body>
 
@@ -24,11 +25,11 @@
       <div class="pass-id"><svg width="32" height="24" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-13v16m5-11v6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> AR LIVE</div>
       <header>
         <h1 id="band">MAYDAY</h1>
-        <div class="subtitle">CONCERT</div>
+        <div class="subtitle" data-i18n="concert">CONCERT</div>
       </header>
       <div class="ticket">
         <div class="stub">
-          <span>CONCERT PASS</span><i aria-hidden="true"></i><span>№ 01</span>
+          <span data-i18n="pass">CONCERT PASS</span><i aria-hidden="true"></i><span>№ 01</span>
         </div>
         <div class="admit">
           <p id="onboarding-message" data-i18n="instructions">Allow camera access, then scan your Mayday photo to play eight concert clips.</p>
@@ -91,6 +92,9 @@
     </div>
   </div>
 
+  <button type="button" id="back-btn" aria-label="Back to first page">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+  </button>
   <!-- Exit button -->
   <button id="exit-btn" aria-label="Close" title="Close">✕</button>
 
