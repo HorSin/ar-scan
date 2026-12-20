@@ -9,11 +9,10 @@
   <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#03081b" />
   <title>Mayday · Midnight Concert</title>
-  <link rel="stylesheet" href="./style.css?v=12" />
+  <link rel="stylesheet" href="./style.css?v=13" />
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <script src="./app.js?v=17"></script>
-  <script defer src="./light-stick.js?v=2"></script>
 </head>
 <body>
 
@@ -32,11 +31,6 @@
         <div class="admit">
           <p id="onboarding-message" data-i18n="instructions">Allow camera access, then scan your Mayday photo to play five concert clips.</p>
           <button id="start-btn" disabled data-i18n="start" type="button">Start AR Experience</button>
-          <button id="connect-stick" type="button" aria-describedby="stick-result" hidden>
-            <svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5l12 12-6 4V1l6 4L3 17"/></svg>
-            <span>Connect Light Stick</span>
-          </button>
-          <p id="stick-result" role="status"></p>
           <p id="onboarding-status" class="status" hidden></p>
         </div>
       </div>
